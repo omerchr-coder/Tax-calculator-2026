@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון מס, פנסיה וביטוח לאומי 2026</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --green: #10b981;
+    --green-soft: #ecfdf5;
+    --red: #f43f5e;
+    --red-soft: #fff1f2;
+    --amber: #f59e0b;
+    --amber-soft: #fffbeb;
+    --blue: #0ea5e9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
+  .container { max-width: 1180px; margin: 0 auto; }
+
+  .mode-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+  .tab-btn {
+    padding: 9px 22px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.92rem;
+    cursor: pointer; transition: 0.2s;
+  }
+  .tab-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; box-shadow: 0 4px 12px rgba(79,70,229,0.25); }
+
+  .layout { display: grid; grid-template-columns: 375px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border-radius: 18px; padding: 22px;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.05); border: 1px solid var(--border);
+  }
+  .panel-title {
+    display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 800;
+    margin-bottom: 20px; color: var(--text);
+  }
+  .panel-title::before {
+    content: ""; width: 5px; height: 22px; border-radius: 4px; background: var(--indigo); display: inline-block;
+  }
+
+  .field { margin-bottom: 18px; }
+  .field-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 8px; }
+  .field-header label { font-size: 0.88rem; font-weight: 700; color: #1e293b; }
+  .field-header .sub { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+  .field-header .pill { font-size: 0.72rem; background: var(--indigo-soft); color: var(--indigo); padding: 2px 8px; border-radius: 8px; font-weight: 600; text-align: center; line-height: 1.25; }
+
+  .input-wrap {
+    position: relative; display: flex; align-items: center;
+    background: #f1f5f9; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 0 12px;
+    transition: 0.2s;
+  }
+  .input-wrap:focus-within { border-color: var(--indigo); background: #fff; box-shadow: 0 0 0 3px rgba(79,70,229,0.12); }
+  .input-wrap input {
+    width: 100%; border: none; background: transparent; padding: 10px 0; font-size: 0.98rem;
+    font-weight: 700; color: var(--text); outline: none; text-align: left; direction: ltr;
+  }
+  .input-wrap .curr { color: var(--muted); font-weight: 600; font-size: 0.95rem; margin-right: 6px; }
+
+  input[type="range"] {
+    width: 100%; margin-top: 8px; accent-color: var(--indigo); cursor: pointer; height: 5px;
+  }
+
+  .divider { border: none; border-top: 1px dashed var(--border); margin: 18px 0; }
+
+  .cp-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .cp-row input {
+    width: 82px; text-align: center; background: #f1f5f9; border: 1.5px solid #e2e8f0;
+    border-radius: 10px; padding: 8px; font-weight: 700; font-size: 0.98rem;
+  }
+  .chip-btn {
+    flex: 1; padding: 8px 6px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: #fff; color: #334155; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .chip-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+  .checks-box {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.83rem; color: #334155; cursor: pointer; font-weight: 500; }
+  .check-row input[type="checkbox"] { margin-top: 3px; accent-color: var(--indigo); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+  .check-row.disabled { opacity: 0.45; cursor: not-allowed; }
+  .custom-input-box { margin-right: 24px; margin-top: -4px; margin-bottom: 2px; }
+  .custom-input-box .hint { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
+
+  /* Right side */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi-card {
+    background: var(--card); border-radius: 16px; padding: 18px 20px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.04); border: 1px solid var(--border);
+    border-right: 5px solid var(--indigo); display: flex; flex-direction: column; justify-content: space-between;
+    transition: opacity 0.2s;
+  }
+  .kpi-card.green { border-right-color: var(--green); }
+  .kpi-card.red { border-right-color: var(--red); }
+  .kpi-card.amber { border-right-color: var(--amber); }
+  .kpi-card.muted-card { opacity: 0.65; }
+
+  .kpi-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+  .kpi-title { font-size: 0.92rem; font-weight: 700; color: #334155; }
+  .kpi-badge { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .kpi-badge.indigo { background: var(--indigo-soft); color: var(--indigo); }
+  .kpi-badge.green { background: var(--green-soft); color: var(--green); }
+  .kpi-badge.red { background: var(--red-soft); color: var(--red); }
+  .kpi-badge.amber { background: var(--amber-soft); color: #b45309; }
+  .kpi-badge.gray { background: #e2e8f0; color: #475569; }
+
+  .kpi-val { font-size: 2rem; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 6px; }
+  .kpi-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; gap: 4px; }
+  .kpi-foot .hl-indigo { color: var(--indigo); }
+  .kpi-foot .hl-green { color: var(--green); }
+  .kpi-foot .hl-red { color: var(--red); }
+  .kpi-foot .hl-amber { color: #b45309; }
+
+  .mandatory-box {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 0.8rem; color: #475569; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+  }
+  .mandatory-box strong { color: var(--indigo); }
+
+  .section-card {
+    background: var(--card); border-radius: 16px; padding: 20px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.04); border: 1px solid var(--border); margin-bottom: 18px;
+  }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+  .section-head h3 { font-size: 1rem; font-weight: 800; color: var(--text); }
+  .section-head .meta { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .section-head .meta strong { color: var(--blue); }
+
+  .bar { height: 26px; border-radius: 999px; overflow: hidden; display: flex; background: #e2e8f0; margin-bottom: 14px; }
+  .bar-seg { height: 100%; transition: width 0.25s ease; }
+
+  .legend { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .legend { grid-template-columns: repeat(2, 1fr); } }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend-text { display: flex; flex-direction: column; }
+  .legend-text span:first-child { color: var(--muted); font-size: 0.76rem; }
+  .legend-text span:last-child { font-weight: 700; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 11px 8px; text-align: right; border-bottom: 1px solid #f1f5f9; }
+  th { font-size: 0.8rem; color: var(--muted); font-weight: 700; background: #f8fafc; }
+  tr:last-child td { border-bottom: none; }
+  .status-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+  .st-red { background: var(--red-soft); color: var(--red); }
+  .st-green { background: var(--green-soft); color: var(--green); }
+  .st-gray { background: #f1f5f9; color: #475569; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="mode-tabs">
+    <button class="tab-btn active" id="tabBoth" onclick="setMode('both')">שכיר + עצמאי</button>
+    <button class="tab-btn" id="tabSelf" onclick="setMode('self')">עצמאי בלבד</button>
+  </div>
+
+  <div class="layout">
+    <!-- צד ימין: הזנת נתונים -->
+    <div class="panel">
+      <div class="panel-title">הזנת נתונים לשנת 2026</div>
+
+      <div id="salariedFields">
+        <div class="field">
+          <div class="field-header">
+            <label>הכנסה שנתית ברוטו למס כשכיר</label>
+            <span class="sub">תלוש מצטבר דצמבר</span>
+          </div>
+          <div class="input-wrap">
+            <span class="curr">₪</span>
+            <input type="number" id="salaryTax" value="160000" oninput="syncRange('salaryTax','salaryTaxRange'); calc();">
+          </div>
+          <input type="range" id="salaryTaxRange" min="0" max="400000" step="1000" value="160000" oninput="syncNum('salaryTaxRange','salaryTax'); calc();">
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label>שכר שנתי מבוטח לפנסיה (אופציונלי)</label>
+            <span class="pill">לבדיקת תקרת עמית מוטב</span>
+          </div>
+          <div class="input-wrap">
+            <span class="curr">₪</span>
+            <input type="number" id="salaryInsured" placeholder="לפי ברוטו למס אם ריק" oninput="calc();">
+          </div>
+        </div>
+        <hr class="divider">
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <label>הכנסה שנתית חייבת כעצמאי</label>
+          <span class="sub">לפני הפקדות סוציאליות</span>
+        </div>
+        <div class="input-wrap">
+          <span class="curr">₪</span>
+          <input type="number" id="selfIncome" value="91000" oninput="syncRange('selfIncome','selfIncomeRange'); calc();">
+        </div>
+        <input type="range" id="selfIncomeRange" min="0" max="400000" step="1000" value="91000" oninput="syncNum('selfIncomeRange','selfIncome'); calc();">
+      </div>
+
+      <div class="field">
+        <div class="field-header">
+          <label>מספר נקודות זיכוי (2,904 ₪ לנקודה)</label>
+        </div>
+        <div class="cp-row">
+          <input type="number" step="0.25" id="creditPoints" value="2.75" oninput="calc()">
+          <button class="chip-btn" onclick="setCP(2.25)">גבר רווק 2.25</button>
+          <button class="chip-btn" onclick="setCP(2.75)">אישה רווקה 2.75</button>
+        </div>
+
+        <div class="checks-box">
+          <label class="check-row">
+            <input type="checkbox" id="optPension" checked onchange="calc()">
+            <span>הלקוח בוחר להפקיד לפנסיה כעצמאי (למיצוי הטבות מס)</span>
+          </label>
+
+          <label class="check-row" id="onlyMandRow">
+            <input type="checkbox" id="optOnlyMandatory" onchange="toggleExclusive('mand')">
+            <span>הלקוח בוחר להפקיד <strong>רק פנסיית חובה</strong></span>
+          </label>
+
+          <label class="check-row" id="customPenRow">
+            <input type="checkbox" id="optCustomPension" onchange="toggleExclusive('customPen')">
+            <span>הזנת סכום מותאם אישית לפנסיה</span>
+          </label>
+          <div class="custom-input-box hidden" id="customPensionBox">
+            <div class="input-wrap">
+              <span class="curr">₪</span>
+              <input type="number" id="customPensionVal" value="0" min="0" oninput="calc()">
+            </div>
+            <div class="hint" id="customPenHint">הטבת המס מחושבת עד תקרת המקסימום המוטבת בלבד</div>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="optNoKeren" onchange="toggleKeren('none')">
+            <span>הלקוח בוחר <strong>לא</strong> להפקיד לקרן השתלמות</span>
+          </label>
+
+          <label class="check-row" id="customKerenRow">
+            <input type="checkbox" id="optCustomKeren" onchange="toggleKeren('custom')">
+            <span>הזנת סכום מותאם אישית לקרן השתלמות</span>
+          </label>
+          <div class="custom-input-box hidden" id="customKerenBox">
+            <div class="input-wrap">
+              <span class="curr">₪</span>
+              <input type="number" id="customKerenVal" value="0" min="0" oninput="calc()">
+            </div>
+            <div class="hint" id="customKerenHint">הניכוי למס ולב"ל הוא עד 4.5% מההכנסה בלבד</div>
+          </div>
+
+          <label class="check-row" id="disRow">
+            <input type="checkbox" id="hasDisability" onchange="calc()">
+            <span>נדרשה הוצאה מוכרת על ביטוח אכ"ע (משנה זיכוי פנסיה מ-5.5% ל-5%)</span>
+          </label>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="panel-title" style="font-size:1rem; margin-bottom:14px;">תשלומים בפועל (2026)</div>
+
+      <div class="field">
+        <div class="field-header">
+          <label>שולם בפועל למס הכנסה</label>
+          <span class="sub" id="paidTaxSub">מקדמות עצמאי</span>
+        </div>
+        <div class="input-wrap">
+          <span class="curr">₪</span>
+          <input type="number" id="paidTax" value="0" oninput="calc()">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:0;">
+        <div class="field-header">
+          <label>שולם בפועל לביטוח לאומי ובריאות</label>
+          <span class="sub">כעצמאי</span>
+        </div>
+        <div class="input-wrap">
+          <span class="curr">₪</span>
+          <input type="number" id="paidNI" value="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+
+    <!-- צד שמאל: תוצאות -->
+    <div>
+      <div class="kpi-grid">
+        <div class="kpi-card indigo" id="penCard">
+          <div>
+            <div class="kpi-top">
+              <span class="kpi-title">סה"כ להפקדה לפנסיה</span>
+              <span class="kpi-badge indigo" id="penBadge">16.5%</span>
+            </div>
+            <div class="kpi-val" id="resPension">0 ₪</div>
+            <div class="kpi-foot">
+              <span id="penFootLabel">למיצוי הטבות מס (שנתי)</span>
+              <span class="hl-indigo" id="resPensionMo">0 ₪ / חודש</span>
+            </div>
+          </div>
+          <div class="mandatory-box">
+            <span>המלצה לפנסיית חובה (2026): <strong id="resMandatory">0 ₪</strong></span>
+            <span id="resMandGap" style="font-size:0.75rem; color:#64748b;"></span>
+          </div>
+        </div>
+
+        <div class="kpi-card green" id="kerenCard">
+          <div class="kpi-top">
+            <span class="kpi-title" id="kerenTitle">קרן השתלמות (לניכוי 4.5%)</span>
+            <span class="kpi-badge green" id="kerenBadge">הוצאה מוכרת</span>
+          </div>
+          <div class="kpi-val" id="resKeren">0 ₪</div>
+          <div class="kpi-foot">
+            <span class="hl-green" id="resKerenExtra">השלמה לפטור ממס רווחי הון: 0 ₪</span>
+          </div>
+        </div>
+
+        <div class="kpi-card red">
+          <div class="kpi-top">
+            <span class="kpi-title" id="taxCardTitle">תוספת מס הכנסה נטו כעצמאי</span>
+            <span class="kpi-badge red">מס הכנסה</span>
+          </div>
+          <div class="kpi-val" id="resTax">0 ₪</div>
+          <div class="kpi-foot">
+            <span>חבות שנתית נטו</span>
+            <span class="hl-red" id="resTaxMo">0 ₪ / חודש</span>
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-top">
+            <span class="kpi-title">ביטוח לאומי ומס בריאות</span>
+            <span class="kpi-badge amber" id="niBadge">18% (מלאה)</span>
+          </div>
+          <div class="kpi-val" id="resNI">0 ₪</div>
+          <div class="kpi-foot">
+            <span id="niFootLabel">לאחר ניכוי 11% ו-4.5%</span>
+            <span class="hl-amber" id="resNIMo">0 ₪ / חודש</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- גרף התפלגות -->
+      <div class="section-card">
+        <div class="section-head">
+          <h3 id="distTitle">התפלגות ההכנסה כעצמאי</h3>
+          <div class="meta">נטו ביד (אחרי מיסים והפקדות): <strong id="netVal">0 ₪</strong></div>
+        </div>
+        <div class="bar">
+          <div class="bar-seg" id="barNet" style="background:#0ea5e9"></div>
+          <div class="bar-seg" id="barSave" style="background:#6366f1"></div>
+          <div class="bar-seg" id="barTax" style="background:#f43f5e"></div>
+          <div class="bar-seg" id="barNI" style="background:#f59e0b"></div>
+        </div>
+        <div class="legend" id="barLegend"></div>
+      </div>
+
+      <!-- מעקב תשלומים בפועל והפרשים -->
+      <div class="section-card">
+        <div class="section-head">
+          <h3>מעקב תשלומים בפועל והפרשים</h3>
+          <div class="meta">שולם בפועל מול חבות נדרשת</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>רשות</th>
+              <th>נדרש שנתי</th>
+              <th>שולם בפועל</th>
+              <th>הפרש</th>
+              <th>סטטוס</th>
+            </tr>
+          </thead>
+          <tbody id="diffBody"></tbody>
+        </table>
+      </div>
+
+      <!-- פירוט שלבי חישוב -->
+      <div class="section-card">
+        <div class="section-head">
+          <h3>פירוט מלא של שלבי החישוב (2026)</h3>
+          <div class="meta">כל הסכומים שנתיים ב-₪</div>
+        </div>
+        <table>
+          <tbody id="detailsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let mode = 'both';
+  const fmt = n => Math.round(n).toLocaleString('he-IL') + ' ₪';
+  const fmtExact = n => n.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₪';
+
+  function syncRange(numId, rangeId) {
+    document.getElementById(rangeId).value = document.getElementById(numId).value || 0;
+  }
+  function syncNum(rangeId, numId) {
+    document.getElementById(numId).value = document.getElementById(rangeId).value;
+  }
+  function setCP(val) {
+    document.getElementById('creditPoints').value = val;
+    calc();
+  }
+  function toggleExclusive(type) {
+    if (type === 'mand' && document.getElementById('optOnlyMandatory').checked) {
+      document.getElementById('optCustomPension').checked = false;
+    } else if (type === 'customPen' && document.getElementById('optCustomPension').checked) {
+      document.getElementById('optOnlyMandatory').checked = false;
+    }
+    calc();
+  }
+  function toggleKeren(type) {
+    if (type === 'none' && document.getElementById('optNoKeren').checked) {
+      document.getElementById('optCustomKeren').checked = false;
+    } else if (type === 'custom' && document.getElementById('optCustomKeren').checked) {
+      document.getElementById('optNoKeren').checked = false;
+    }
+    calc();
+  }
+  function setMode(m) {
+    mode = m;
+    document.getElementById('tabBoth').classList.toggle('active', m === 'both');
+    document.getElementById('tabSelf').classList.toggle('active', m === 'self');
+    document.getElementById('salariedFields').classList.toggle('hidden', m === 'self');
+    document.getElementById('taxCardTitle').innerText = m === 'both' ? 'תוספת מס הכנסה נטו כעצמאי' : 'חבות מס הכנסה שנתית';
+    document.getElementById('paidTaxSub').innerText = m === 'both' ? 'מקדמות עצמאי' : 'סה"כ מקדמות';
+    calc();
+  }
+
+  function calcTax2026(income) {
+    if (income <= 0) return 0;
+    const brackets = [[84120, 0.10], [120720, 0.14], [228000, 0.20], [Infinity, 0.31]];
+    let tax = 0, prev = 0;
+    for (const [limit, rate] of brackets) {
+      if (income > prev) {
+        tax += (Math.min(income, limit) - prev) * rate;
+        prev = limit;
+      }
+    }
+    return tax;
+  }
+
+  function calc() {
+    const salTax = mode === 'both' ? (Number(document.getElementById('salaryTax').value) || 0) : 0;
+    const salInsRaw = document.getElementById('salaryInsured').value;
+    const salIns = mode === 'both' ? (salInsRaw !== '' ? Number(salInsRaw) : salTax) : 0;
+    const selfInc = Number(document.getElementById('selfIncome').value) || 0;
+    const cp = Number(document.getElementById('creditPoints').value) || 0;
+
+    const doPension = document.getElementById('optPension').checked;
+    const onlyMandInput = document.getElementById('optOnlyMandatory');
+    const customPenInput = document.getElementById('optCustomPension');
+    const disInput = document.getElementById('hasDisability');
+
+    onlyMandInput.disabled = !doPension;
+    customPenInput.disabled = !doPension;
+    disInput.disabled = !doPension;
+    document.getElementById('onlyMandRow').classList.toggle('disabled', !doPension);
+    document.getElementById('customPenRow').classList.toggle('disabled', !doPension);
+    document.getElementById('disRow').classList.toggle('disabled', !doPension);
+
+    const onlyMand = doPension && onlyMandInput.checked;
+    const useCustomPen = doPension && customPenInput.checked;
+    const hasDis = doPension && disInput.checked;
+    document.getElementById('customPensionBox').classList.toggle('hidden', !useCustomPen);
+
+    const noKeren = document.getElementById('optNoKeren').checked;
+    const useCustomKeren = !noKeren && document.getElementById('optCustomKeren').checked;
+    const doKeren = !noKeren;
+    document.getElementById('customKerenRow').classList.toggle('disabled', noKeren);
+    document.getElementById('optCustomKeren').disabled = noKeren;
+    document.getElementById('customKerenBox').classList.toggle('hidden', !useCustomKeren);
+
+    const paidTax = Number(document.getElementById('paidTax').value) || 0;
+    const paidNI = Number(document.getElementById('paidNI').value) || 0;
+
+    // 1. פנסיית חובה (2026)
+    const halfAvg = 82614;
+    const fullAvg = 165228;
+    const tier1 = Math.min(selfInc, halfAvg) * 0.0445;
+    const tier2 = Math.max(0, Math.min(selfInc, fullAvg) - halfAvg) * 0.1255;
+    const mandatoryPension = tier1 + tier2;
+
+    // 2. פנסיה מוטבת (תקרה משותפת 232,800)
+    const eligibleRem = Math.max(0, 232800 - salIns);
+    const eligibleInc = Math.min(selfInc, eligibleRem);
+    const creditRate = hasDis ? 0.05 : 0.055;
+    const totalRate = 0.11 + creditRate;
+
+    const maxPenDed = eligibleInc * 0.11;
+    const maxPenCredDep = eligibleInc * creditRate;
+    const maxPenTotal = maxPenDed + maxPenCredDep;
+
+    let penDed = 0, penCredDep = 0, penTotal = 0;
+    if (doPension) {
+      if (onlyMand) {
+        penTotal = mandatoryPension;
+      } else if (useCustomPen) {
+        penTotal = Math.max(0, Number(document.getElementById('customPensionVal').value) || 0);
+      } else {
+        penTotal = maxPenTotal;
+      }
+
+      if (onlyMand || useCustomPen) {
+        const ratioDed = 0.11 / totalRate;
+        const cappedForTax = Math.min(penTotal, maxPenTotal);
+        penDed = Math.min(maxPenDed, cappedForTax * ratioDed);
+        penCredDep = Math.min(maxPenCredDep, Math.max(0, cappedForTax - penDed));
+      } else {
+        penDed = maxPenDed;
+        penCredDep = maxPenCredDep;
+      }
+    }
+    const penCredVal = penCredDep * 0.35;
+    const gapBeyondMand = Math.max(0, maxPenTotal - mandatoryPension);
+
+    document.getElementById('customPenHint').innerText = penTotal > maxPenTotal && useCustomPen
+      ? `מעבר לתקרה המוטבת (${fmt(maxPenTotal)}): ההפרש (${fmt(penTotal - maxPenTotal)}) ללא הטבת מס נוספת`
+      : `תקרת הפקדה מוטבת להכנסה זו: ${fmt(maxPenTotal)}`;
+
+    // 3. קרן השתלמות
+    const kerenMax = 20566;
+    const kerenDedCap = selfInc * 0.045;
+    let kerenTotal = 0, kerenDed = 0;
+    if (doKeren) {
+      if (useCustomKeren) {
+        kerenTotal = Math.max(0, Number(document.getElementById('customKerenVal').value) || 0);
+        kerenDed = Math.min(kerenTotal, kerenDedCap);
+      } else {
+        kerenTotal = kerenDedCap;
+        kerenDed = kerenDedCap;
+      }
+    }
+    const kerenExtra = doKeren ? Math.max(0, kerenMax - kerenTotal) : 0;
+
+    document.getElementById('customKerenHint').innerText = kerenTotal > kerenDedCap && useCustomKeren
+      ? `מתוכם ${fmt(kerenDed)} מוכרים לניכוי (4.5%) ו-${fmt(kerenTotal - kerenDed)} לפטור ממס רווחי הון`
+      : `תקרת ניכוי 4.5%: ${fmt(kerenDedCap)} | תקרת פטור מרווחי הון: ${fmt(kerenMax)}`;
+
+    // 4. ביטוח לאומי
+    const taxableNI = Math.max(0, selfInc - penDed - kerenDed);
+    const lowCap = 92436;
+    const remLow = mode === 'both' ? Math.max(0, lowCap - salTax) : lowCap;
+    const lowPart = Math.min(taxableNI, remLow);
+    const highPart = Math.max(0, taxableNI - lowPart);
+    const niTotal = lowPart * 0.077 + highPart * 0.18;
+    const niOnly = lowPart * 0.0447 + highPart * 0.1283;
+    const niDed52 = niOnly * 0.52;
+
+    // 5. מס הכנסה
+    const taxableSelf = Math.max(0, selfInc - penDed - kerenDed - niDed52);
+    const cpVal = cp * 2904;
+    let selfTax = 0;
+    if (mode === 'both') {
+      selfTax = Math.max(0, (calcTax2026(salTax + taxableSelf) - calcTax2026(salTax)) - penCredVal);
+    } else {
+      selfTax = Math.max(0, calcTax2026(taxableSelf) - cpVal - penCredVal);
+    }
+
+    // עדכון KPI פנסיה
+    document.getElementById('penCard').classList.toggle('muted-card', !doPension || penTotal === 0);
+    document.getElementById('penBadge').className = doPension ? 'kpi-badge indigo' : 'kpi-badge gray';
+    document.getElementById('penBadge').innerText = !doPension ? 'ללא הפקדה' : (onlyMand ? 'חובה בלבד' : (useCustomPen ? 'מותאם אישית' : (totalRate * 100).toFixed(1) + '%'));
+    document.getElementById('penFootLabel').innerText = !doPension ? 'נבחר לא להפקיד לפנסיה' : (onlyMand ? 'הפקדת חובה בלבד (שנתי)' : (useCustomPen ? 'סכום שהוזן אישית (שנתי)' : 'למיצוי הטבות מס (שנתי)'));
+    document.getElementById('resPension').innerText = fmt(penTotal);
+    document.getElementById('resPensionMo').innerText = fmt(penTotal / 12) + ' / חודש';
+
+    document.getElementById('resMandatory').innerText = fmtExact(mandatoryPension);
+    document.getElementById('resMandGap').innerText = gapBeyondMand > 0 ? `(השלמה להטבה מלאה: ${fmt(gapBeyondMand)})` : '(מגיע לתקרת ההטבה)';
+
+    // עדכון KPI קרן השתלמות
+    document.getElementById('kerenCard').classList.toggle('muted-card', !doKeren || kerenTotal === 0);
+    document.getElementById('kerenTitle').innerText = useCustomKeren ? 'קרן השתלמות (מותאם אישית)' : 'קרן השתלמות (לניכוי 4.5%)';
+    document.getElementById('kerenBadge').className = doKeren ? 'kpi-badge green' : 'kpi-badge gray';
+    document.getElementById('kerenBadge').innerText = !doKeren ? 'ללא הפקדה' : (useCustomKeren ? 'מותאם אישית' : 'הוצאה מוכרת');
+    document.getElementById('resKeren').innerText = fmt(kerenTotal);
+    document.getElementById('resKerenExtra').innerText = !doKeren
+      ? 'נבחר לא להפקיד לקרן השתלמות'
+      : (kerenTotal >= kerenMax
+          ? `מוצה מלוא הפטור ממס רווחי הון (${fmt(kerenMax)})`
+          : `השלמה לפטור ממס רווחי הון: +${fmt(kerenExtra)} (עד ${fmt(kerenMax)})`);
+
+    // עדכון KPI מס וביטוח לאומי
+    document.getElementById('resTax').innerText = fmt(selfTax);
+    document.getElementById('resTaxMo').innerText = fmt(selfTax / 12) + ' / חודש';
+
+    let niLabel = 'ללא ניכוי פנסיה/קה"ש';
+    if (penDed > 0 && kerenDed > 0) niLabel = `לאחר ניכוי פנסיה (${fmt(penDed)}) וקה"ש (${fmt(kerenDed)})`;
+    else if (penDed > 0) niLabel = `לאחר ניכוי פנסיה (${fmt(penDed)})`;
+    else if (kerenDed > 0) niLabel = `לאחר ניכוי קה"ש (${fmt(kerenDed)})`;
+    document.getElementById('niFootLabel').innerText = niLabel;
+
+    document.getElementById('niBadge').innerText = highPart > 0 && lowPart === 0 ? '18% (מלאה)' : (lowPart > 0 && highPart === 0 ? '7.7% (מופחתת)' : 'משולבת');
+    document.getElementById('resNI').innerText = fmt(niTotal);
+    document.getElementById('resNIMo').innerText = fmt(niTotal / 12) + ' / חודש';
+
+    // עדכון גרף
+    const saveTotal = penTotal + kerenTotal;
+    const netSelf = Math.max(0, selfInc - saveTotal - selfTax - niTotal);
+    const denom = Math.max(1, selfInc);
+    document.getElementById('distTitle').innerText = `התפלגות ההכנסה כעצמאי (מבוסס על ${fmt(selfInc)})`;
+    document.getElementById('netVal').innerText = fmt(netSelf);
+    document.getElementById('barNet').style.width = (netSelf / denom * 100) + '%';
+    document.getElementById('barSave').style.width = (saveTotal / denom * 100) + '%';
+    document.getElementById('barTax').style.width = (selfTax / denom * 100) + '%';
+    document.getElementById('barNI').style.width = (niTotal / denom * 100) + '%';
+
+    const pct = v => (v / denom * 100).toFixed(1) + '%';
+    document.getElementById('barLegend').innerHTML = `
+      <div class="legend-item"><span class="dot" style="background:#0ea5e9"></span><div class="legend-text"><span>נטו ביד</span><span>${fmt(netSelf)} (${pct(netSelf)})</span></div></div>
+      <div class="legend-item"><span class="dot" style="background:#6366f1"></span><div class="legend-text"><span>חיסכון (פנסיה+קה"ש)</span><span>${fmt(saveTotal)} (${pct(saveTotal)})</span></div></div>
+      <div class="legend-item"><span class="dot" style="background:#f43f5e"></span><div class="legend-text"><span>מס הכנסה</span><span>${fmt(selfTax)} (${pct(selfTax)})</span></div></div>
+      <div class="legend-item"><span class="dot" style="background:#f59e0b"></span><div class="legend-text"><span>ביטוח לאומי</span><span>${fmt(niTotal)} (${pct(niTotal)})</span></div></div>
+    `;
+
+    // טבלת הפרשים
+    const diffRow = (name, req, paid) => {
+      const diff = req - paid;
+      let pill = '<span class="status-pill st-gray">מאוזן</span>';
+      if (diff > 1) pill = '<span class="status-pill st-red">לתשלום נוסף</span>';
+      else if (diff < -1) pill = '<span class="status-pill st-green">החזר / עודף</span>';
+      return `<tr><td>${name}</td><td>${fmt(req)}</td><td>${fmt(paid)}</td><td><strong>${fmt(Math.abs(diff))}</strong></td><td>${pill}</td></tr>`;
+    };
+    document.getElementById('diffBody').innerHTML =
+      diffRow('מס הכנסה (עצמאי)', selfTax, paidTax) +
+      diffRow('ביטוח לאומי ובריאות', niTotal, paidNI) +
+      diffRow('<strong>סה"כ</strong>', selfTax + niTotal, paidTax + paidNI);
+
+    // פירוט
+    document.getElementById('detailsBody').innerHTML = `
+      <tr><td>פנסיית חובה מחושבת לשנת 2026 (4.45% / 12.55%)</td><td><strong>${fmtExact(mandatoryPension)}</strong></td></tr>
+      <tr><td>יתרת הכנסה מזכה לפנסיה (עד תקרת 232,800 ₪)</td><td><strong>${fmt(eligibleInc)}</strong></td></tr>
+      <tr><td>ניכוי לפנסיה (סעיף 47)</td><td>${fmt(penDed)} ${doPension ? (onlyMand ? '(מתוך פנסיית חובה)' : (useCustomPen ? '(מתוך סכום אישי)' : '')) : '(לא הופקד)'}</td></tr>
+      <tr><td>הפקדה לזיכוי פנסיה (סעיף 45א – ${(creditRate*100).toFixed(1)}%)</td><td>${fmt(penCredDep)} (שווי זיכוי: ${fmt(penCredVal)})</td></tr>
+      <tr><td>ניכוי לקרן השתלמות (עד 4.5%)</td><td>${fmt(kerenDed)} ${doKeren ? (useCustomKeren ? `(מתוך הפקדה של ${fmt(kerenTotal)})` : '') : '(לא הופקד)'}</td></tr>
+      <tr><td>הכנסה חייבת לביטוח לאומי</td><td>${fmt(taxableNI)}</td></tr>
+      <tr><td>ניכוי 52% מביטוח לאומי (סעיף 47א)</td><td>${fmt(niDed52)}</td></tr>
+      <tr><td>הכנסה חייבת מתואמת למס הכנסה (עצמאי)</td><td><strong>${fmt(taxableSelf)}</strong></td></tr>
+    `;
+  }
+  calc();
+</script>
+</body>
+</html>
