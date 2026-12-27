@@ -562,12 +562,14 @@
     const niOnly = lowPart * 0.0447 + highPart * 0.1283;
     const niDed52 = niOnly * 0.52;
 
-    // 5. מס הכנסה
+    // 5. מס הכנסה (כולל קיזוז מלא של נקודות זיכוי עודפות במצב שכיר + עצמאי)
     const taxableSelf = Math.max(0, selfInc - penDed - kerenDed - niDed52);
     const cpVal = cp * 2904;
     let selfTax = 0;
     if (mode === 'both') {
-      selfTax = Math.max(0, (calcTax2026(salTax + taxableSelf) - calcTax2026(salTax)) - penCredVal);
+      const taxSalaryAfterCP = Math.max(0, calcTax2026(salTax) - cpVal);
+      const taxCombinedAfterCredits = Math.max(0, calcTax2026(salTax + taxableSelf) - cpVal - penCredVal);
+      selfTax = Math.max(0, taxCombinedAfterCredits - taxSalaryAfterCP);
     } else {
       selfTax = Math.max(0, calcTax2026(taxableSelf) - cpVal - penCredVal);
     }
